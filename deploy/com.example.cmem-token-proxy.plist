@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS launchd unit for claude-mem-token-saver.
+
+  Placeholders to replace before use:
+    __HOME__     -> /Users/<you>
+    __UPSTREAM__ -> your OpenAI-compatible upstream, e.g. https://ollama.com
+
+  Install:
+    cp deploy/com.example.cmem-token-proxy.plist ~/Library/LaunchAgents/com.example.cmem-token-proxy.plist
+    # edit the copy, then:
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.cmem-token-proxy.plist
+    launchctl enable gui/$(id -u)/com.example.cmem-token-proxy
+
+  Logs: ~/.claude-mem/logs/cmem-token-proxy.log
+  No credentials go in this file: the proxy forwards the Authorization header
+  it receives from claude-mem.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.example.cmem-token-proxy</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>CMEM_PROXY_UPSTREAM</key>
+		<string>__UPSTREAM__</string>
+		<key>CMEM_PROXY_PORT</key>
+		<string>11435</string>
+		<key>CMEM_PROXY_REASONING_EFFORT</key>
+		<string>none</string>
+	</dict>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/homebrew/bin/uv</string>
+		<string>run</string>
+		<string>--script</string>
+		<string>__HOME__/Developer/claude-mem-token-saver/proxy.py</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>10</integer>
+	<key>WorkingDirectory</key>
+	<string>__HOME__/Developer/claude-mem-token-saver</string>
+	<key>StandardOutPath</key>
+	<string>__HOME__/.claude-mem/logs/cmem-token-proxy.log</string>
+	<key>StandardErrorPath</key>
+	<string>__HOME__/.claude-mem/logs/cmem-token-proxy.log</string>
+</dict>
+</plist>

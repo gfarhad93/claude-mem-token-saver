@@ -1,0 +1,18 @@
+[Unit]
+Description=claude-mem-token-saver (loopback token-saving proxy for claude-mem)
+Documentation=https://github.com/gfarhad93/claude-mem-token-saver
+After=network-online.target
+
+[Service]
+Type=simple
+# Adjust the repo path and the upstream for your machine.
+Environment=CMEM_PROXY_UPSTREAM=https://ollama.com
+Environment=CMEM_PROXY_PORT=11435
+Environment=CMEM_PROXY_REASONING_EFFORT=none
+WorkingDirectory=%h/Developer/claude-mem-token-saver
+ExecStart=%h/.local/bin/uv run --script %h/Developer/claude-mem-token-saver/proxy.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
